@@ -1,5 +1,7 @@
 # Coverage review queue
 
+**[Try the live demo](https://paulkim960.github.io/coverage-review-queue/)**
+
 A small browser demo for checking a press digest before reporting media coverage. A newsletter link and a direct link might lead to the same article. A second outlet can also publish the same headline and still deserve a separate count.
 
 Download the files and open `index.html` in a browser. No server, build step, dependencies or network connection required. All nine clips, outlet names and URLs are fictional.
