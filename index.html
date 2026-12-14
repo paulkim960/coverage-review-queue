@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Review possible duplicates and syndicated articles in a fictional press digest.">
+  <title>Coverage review queue</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="review.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header>
+    <span class="brand"><span class="mark" aria-hidden="true"></span> Press desk</span>
+    <span>Fictional dataset</span>
+    <button type="button" id="reset">Reset demo</button>
+  </header>
+  <main>
+    <h1>Coverage review queue</h1>
+    <p>Count each outlet’s coverage. Check repeated headlines and links before merging clips.</p>
+    <div id="summary" aria-live="polite"></div>
+    <div class="workspace">
+      <aside>
+        <nav aria-label="Filter queue">
+          <button data-filter="all">All</button>
+          <button data-filter="pending">Pending</button>
+          <button data-filter="reviewed">Reviewed</button>
+        </nav>
+        <div id="queue"></div>
+      </aside>
+      <section id="detail" aria-label="Selected group"></section>
+    </div>
+    <footer>
+      <span>Decisions stay in this tab until you reload. Source clips stay intact.</span>
+      <button type="button" id="download">Export review log ↓</button>
+    </footer>
+  </main>
+</body>
+</html>
