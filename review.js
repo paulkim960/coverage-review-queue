@@ -51,6 +51,26 @@ function coverageCount(records, pairs, decisions) {
   return new Set(groups.values()).size;
 }
 
+// Replay two editorial policies on the same pairs. Neither changes the input.
+function exampleDecisions(pairs, mergeUpdates = false) {
+  const decisions = {};
+  for (const { id, crossOutlet, sameUrl, sameTitle } of pairs) {
+    if (crossOutlet) decisions[id] = 'related';
+    else if (sameUrl && (sameTitle || mergeUpdates)) decisions[id] = 'merge';
+    else decisions[id] = 'keep';
+  }
+  return decisions;
+}
+
+function comparePolicies(records, pairs = findPairs(records)) {
+  return {
+    // The headline-only baseline ignores outlets and URLs entirely.
+    headlines: new Set(records.map(record => cleanTitle(record.title))).size,
+    separateUpdates: coverageCount(records, pairs, exampleDecisions(pairs)),
+    combinedUpdates: coverageCount(records, pairs, exampleDecisions(pairs, true)),
+  };
+}
+
 if (typeof module !== 'undefined') {
-  module.exports = { clips, cleanUrl, findPairs, coverageCount };
+  module.exports = { clips, cleanUrl, findPairs, coverageCount, exampleDecisions, comparePolicies };
 }

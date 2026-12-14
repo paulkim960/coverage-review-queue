@@ -17,8 +17,29 @@
   </header>
   <main>
     <h1>Coverage review queue</h1>
-    <p>Count each outlet’s coverage. Check repeated headlines and links before merging clips.</p>
-    <div id="summary" aria-live="polite"></div>
+    <p>Compare three ways to count <span id="sampleSize"></span> fictional clips. Review the matches to set your own total.</p>
+    <div class="policies" role="group" aria-label="Example counts for three rules">
+      <div>
+        <h2>Headlines only</h2>
+        <strong id="headlines"></strong>
+        <p>Identical titles hide separate outlets and editions.</p>
+      </div>
+      <div class="example">
+        <h2>Keep updates</h2>
+        <strong id="separateUpdates"></strong>
+        <p>Merge only the extra tracking link. Keep each revision.</p>
+      </div>
+      <div>
+        <h2>Combine updates</h2>
+        <strong id="combinedUpdates"></strong>
+        <p>Also merge the original and its revision at the same URL.</p>
+      </div>
+    </div>
+    <div class="controls">
+      <button type="button" id="apply" class="primary" aria-describedby="effect"></button>
+      <span id="effect">Replaces your decisions. Use Reset demo to start over.</span>
+    </div>
+    <div id="summary" role="status" aria-atomic="true"></div>
     <div class="workspace">
       <aside>
         <nav aria-label="Filter queue">
@@ -28,7 +49,7 @@
         </nav>
         <div id="queue"></div>
       </aside>
-      <section id="detail" aria-label="Selected group"></section>
+      <section id="detail" aria-label="Selected pair" tabindex="-1"></section>
     </div>
     <footer>
       <span>Decisions stay in this tab until you reload. Source clips stay intact.</span>

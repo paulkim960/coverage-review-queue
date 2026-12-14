@@ -1,10 +1,17 @@
 const pairs = findPairs(clips);
-const decisions = {};
+const counts = comparePolicies(clips, pairs);
+let decisions = {};
 const labels = { keep: 'Kept separate', merge: 'Merged', related: 'Related coverage' };
 const select = selector => document.querySelector(selector);
 const filters = document.querySelectorAll('[data-filter]');
 let filter = 'all';
 let current = pairs[0].id;
+
+select('#sampleSize').textContent = clips.length;
+for (const [rule, value] of Object.entries(counts)) {
+  select('#' + rule).textContent = value;
+}
+select('#apply').textContent = `Try the ${counts.separateUpdates}-placement example`;
 
 function visiblePairs() {
   return pairs.filter(({ id }) => filter === 'all' || Boolean(decisions[id]) === (filter === 'reviewed'));
@@ -20,13 +27,18 @@ function article(clip) {
 
 function detail(pair) {
   const { id, a, b, sameTitle, sameUrl, crossOutlet } = pair;
-  const reason = crossOutlet
-    ? 'Two outlets published these clips. You can flag a possible reprint and still count both placements.'
-    : sameUrl
-      ? 'The links match after removing tracking parameters. Check for headline changes before merging.'
-      : 'The headlines match, but the links differ. Separate editions can share a headline.';
+  let reason;
+  if (crossOutlet) {
+    reason = 'Two outlets published these clips. You can flag a possible reprint and still count both placements.';
+  } else if (!sameUrl) {
+    reason = 'The two links identify morning and evening editions. A headline match alone would drop one.';
+  } else if (sameTitle) {
+    reason = 'Remove the newsletter tracking tag and both links lead to the same article.';
+  } else {
+    reason = 'This outlet changed the headline at the same URL. Keep both to count updates or merge to count the page once.';
+  }
   const action = crossOutlet ? 'related' : 'merge';
-  return `<div class="line"><span class="eyebrow">Compare clips</span><span>${id}</span></div>
+  return `<div class="line"><h2 class="eyebrow">Compare clips</h2><span>${id}</span></div>
     ${article(a)}${article(b)}
     <div class="evidence">
       <b>Match evidence</b>
@@ -51,8 +63,8 @@ function render() {
   const count = coverageCount(clips, pairs, decisions);
   select('#summary').innerHTML = `<span><strong>${clips.length}</strong> Source clips</span>
     <span><strong>${pairs.length - done}</strong> Pairs pending</span>
-    <span><strong>${count}</strong> Counted placements</span>
-    <span class="progress">${done} of ${pairs.length} reviewed <progress value="${done}" max="${pairs.length}"></progress></span>`;
+    <span><strong>${count}</strong> Your placements</span>
+    <span class="progress">${done} of ${pairs.length} reviewed <progress aria-label="Pairs reviewed" value="${done}" max="${pairs.length}"></progress></span>`;
   filters.forEach(button => button.setAttribute('aria-pressed', button.dataset.filter === filter));
   select('#queue').innerHTML = rows.map(({ id, a, b }) =>
     `<button data-pair="${id}" aria-pressed="${id === current}">
@@ -79,13 +91,18 @@ select('#detail').onclick = event => {
   if (choice === 'undo') delete decisions[current];
   else decisions[current] = choice;
   render();
+  select('#detail').focus({ preventScroll: true });
 };
-select('#reset').onclick = () => {
-  for (const key of Object.keys(decisions)) delete decisions[key];
+
+function loadReview(next) {
+  decisions = next;
   filter = 'all';
   current = pairs[0].id;
   render();
-};
+}
+select('#apply').onclick = () => loadReview(exampleDecisions(pairs));
+select('#reset').onclick = () => loadReview({});
+
 select('#download').onclick = () => {
   const log = pairs.map(pair => ({ ...pair, decision: decisions[pair.id] || 'pending' }));
   const link = document.createElement('a');

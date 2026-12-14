@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { clips, cleanUrl, findPairs, coverageCount } = require('./review.js');
+const { clips, cleanUrl, findPairs, coverageCount, exampleDecisions, comparePolicies } = require('./review.js');
 
 test('tracking tags are removed but edition and article identifiers survive', () => {
   const raw = 'https://a.example/story?id=7&utm_source=x&edition=am&UTM_campaign=y&gclid=z&fbclid=w';
@@ -29,4 +29,37 @@ test('overlapping approvals leave one placement and preserve source records', ()
   const decisions = { 'A/B': 'merge', 'A/C': 'merge', 'B/C': 'merge' };
   assert.equal(coverageCount(records, findPairs(records), decisions), 1);
   assert.equal(records.length, 3);
+});
+
+test('three policies give distinct totals for the nine fictional clips', () => {
+  assert.deepEqual(comparePolicies(clips), {
+    headlines: 6,
+    separateUpdates: 8,
+    combinedUpdates: 7,
+  });
+});
+
+test('the example saves a full review and lets the user combine revisions', () => {
+  const pairs = findPairs(clips);
+  const decisions = exampleDecisions(pairs);
+  assert.deepEqual(decisions, {
+    'C01/C02': 'merge',
+    'C03/C04': 'related',
+    'C05/C06': 'keep',
+    'C07/C08': 'keep',
+  });
+  assert.equal(coverageCount(clips, pairs, decisions), 8);
+  decisions['C07/C08'] = 'merge';
+  assert.equal(coverageCount(clips, pairs, decisions), 7);
+  assert.equal(coverageCount(clips, pairs, exampleDecisions(pairs)), 8);
+  assert.equal(coverageCount(clips, pairs, {}), 9);
+});
+
+test('counts follow the input, including normalized titles across outlets', () => {
+  const second = { ...clips[0], id: 'extra', outlet: 'Outlet X', title: '  DEMO  EXCHANGE adds a weekly reserve report ' };
+  assert.deepEqual(comparePolicies([clips[0], second]), {
+    headlines: 1,
+    separateUpdates: 2,
+    combinedUpdates: 2,
+  });
 });
