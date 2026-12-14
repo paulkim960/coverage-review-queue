@@ -25,6 +25,19 @@ Download the files and open `index.html` in a browser. No server, build step, de
 | C05 / C06 | The URL identifies morning and evening editions. | Keep separate. |
 | C07 / C08 | The headline changed at the same address. | Decide whether an update warrants a new placement. |
 
+### Same headline, two placements
+
+| C03 / C04 · Two outlets | C05 / C06 · Two editions |
+| --- | --- |
+| ![Outlets B and C used the same headline. The reviewer marked the clips as related and counted both.](docs/outlets.jpg) | ![Outlet D published morning and evening editions at different URLs. The reviewer kept both.](docs/editions.jpg) |
+
+<details>
+<summary>C07 / C08 · See how merging a revision brings the count down to seven</summary>
+
+![All four pairs reviewed. Outlet E changed its headline at the same address, so the reviewer counted both versions as one placement.](docs/merged-update.jpg)
+
+</details>
+
 Use **Pending** to work through the queue, **Reviewed** to undo a decision and **Export review log** to save the pair evidence and decisions as JSON. Refresh or reset to start over. The unmatched clip C09 counts toward the total without appearing in the queue.
 
 ## Matching rules and limits
